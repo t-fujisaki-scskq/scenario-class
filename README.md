@@ -30,8 +30,27 @@ ETロボコンの走行経路（**シナリオ**）を組み立てて JSON と�
 
 **1. git submodule として参照する**（[scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) はこの方式）
 
+> **`git submodule add` は、取り込む側の git リポジトリの中で実行する。**
+> git 管理していないディレクトリで実行すると
+> `fatal: not a git repository (or any of the parent directories): .git` になる。
+> その場合は、先に取り込む側を git リポジトリにする（`git init`）か、下の 2 / 3 の方法を使う。
+
 ```sh
+cd path/to/自分のデバッグプログラム   # ← git リポジトリのルート
 git submodule add https://github.com/t-fujisaki-scskq/scenario-class.git external/scenario-class
+git commit -m "scenario-class を submodule として追加"
+```
+
+追加したリポジトリを別の場所に clone するときは、submodule も一緒に取得する。
+
+```sh
+git clone --recurse-submodules <自分のデバッグプログラムのURL>
+
+# clone 済みで external/scenario-class が空の場合
+git submodule update --init --recursive
+
+# ライブラリ側を最新にする場合
+git submodule update --remote
 ```
 
 参照側からは、submodule のパスを `sys.path` に追加して import する。
@@ -45,13 +64,24 @@ from scenario_builder import ScenarioBuilder
 
 **2. pip でインストールする**
 
+git リポジトリを用意しなくてよい。仮想環境の中でも使える。
+
 ```sh
 pip install git+https://github.com/t-fujisaki-scskq/scenario-class.git
 ```
 
+```python
+from scenario_builder import ScenarioBuilder   # そのまま import できる
+```
+
 **3. ディレクトリをコピーする**
 
-`scenario_builder/` を丸ごとコピーする（または `sys.path` の通った場所に置く）だけでも動く。
+いちばん手軽な方法。`scenario_builder/` を丸ごと、自分のプログラムの隣（または `sys.path` の通った場所）にコピーする。
+
+```sh
+git clone https://github.com/t-fujisaki-scskq/scenario-class.git
+cp -r scenario-class/scenario_builder path/to/自分のデバッグプログラム/
+```
 
 ---
 
