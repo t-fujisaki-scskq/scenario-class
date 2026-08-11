@@ -4,21 +4,27 @@
 直進 / 後退 / 左90度回転 / 右90度回転 のボタンを押して経路を組み立て、
 完了したら JSON として出力する。
 
-    /usr/bin/python3 scenario_gui.py
+    /usr/bin/python3 gui/scenario_gui.py
 
 シナリオの組み立て処理そのものは scenario_builder.ScenarioBuilder が担当しており、
 他のデバッグプログラムからは GUI を介さずに同じメソッドを呼べる。
+このファイル(GUI)は scenario_builder パッケージには含めていないので、
+配布先が tkinter を持っていなくてもライブラリだけで動く。
 """
 
 from __future__ import annotations
 
 import math
+import os
 import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from scenario_builder import ScenarioBuilder, estimate_path, path_bounds
-from scenario_builder.motions import REQUIRED_MOTIONS
+# gui/ の1つ上(リポジトリ直下)に scenario_builder がある構成でも直接起動できるようにする。
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from scenario_builder import ScenarioBuilder, estimate_path, path_bounds  # noqa: E402
+from scenario_builder.motions import REQUIRED_MOTIONS  # noqa: E402
 
 CANVAS_WIDTH = 420
 CANVAS_HEIGHT = 520

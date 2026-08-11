@@ -163,6 +163,29 @@ class ScenarioBuilder:
             f.write("\n")
 
 
+def build_scenario_json(keys, sno: int = DEFAULT_SNO, motions: dict = None,
+                        motions_path: str = None, indent: int = 4) -> str:
+    """動きのキー列から完成シナリオのJSON文字列を一気に作って返す。
+
+    ビルダーを組み立てずに済ませたい他のデバッグプログラム向けの入口。
+
+        from scenario_builder import build_scenario_json
+
+        build_scenario_json(["forward", "turn_right_90", "forward"])
+
+    :param keys: 追加する動きのキーの並び。例 ``["forward", "turn_left_90"]``。
+    :param sno: 生成するコマンドのシナリオ番号(SNO)。
+    :param motions: テンプレート辞書。省略時は ``motions_path`` から読み込む。
+    :param motions_path: テンプレートJSONのパス。省略時は既定の motions.json。
+    :param indent: JSONのインデント幅。
+    :raises KeyError: 未定義のキーが含まれている場合。
+    """
+    builder = ScenarioBuilder(sno=sno, motions=motions, motions_path=motions_path)
+    for key in keys:
+        builder.add_motion(key)
+    return builder.to_json(indent=indent)
+
+
 def _build_comment(motion: dict) -> str:
     """テンプレートの ``comment`` から Comment 文字列を組み立てる。
 

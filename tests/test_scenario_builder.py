@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import os
@@ -11,8 +12,15 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scenario_builder import ScenarioBuilder, estimate_path, load_motions  # noqa: E402
+import scenario_builder  # noqa: E402
+from scenario_builder import (  # noqa: E402
+    ScenarioBuilder,
+    build_scenario_json,
+    estimate_path,
+    load_motions,
+)
 from scenario_builder.motions import (  # noqa: E402
+    DEFAULT_MOTIONS_PATH,
     REQUIRED_MOTIONS,
     SW_DIR,
     SW_DISTANCE,
@@ -339,6 +347,74 @@ class TestCustomTemplateFile(unittest.TestCase):
         builder = ScenarioBuilder(motions=motions)
         command = builder.add_motion("turn_left_45")
         self.assertEqual(command["SwitchInfo"]["SCR"], -45)
+
+
+class TestBuildScenarioJson(unittest.TestCase):
+    """キー列から一括でJSON文字列を作る関数。"""
+
+    def test_matches_builder_output(self):
+        builder = ScenarioBuilder()
+        builder.forward()
+        builder.turn_right_90()
+        builder.forward()
+        self.assertEqual(
+            json.loads(build_scenario_json(["forward", "turn_right_90", "forward"])),
+            builder.to_list(),
+        )
+
+    def test_returns_string(self):
+        result = build_scenario_json(["forward"])
+        self.assertIsInstance(result, str)
+
+    def test_empty_keys_gives_empty_array(self):
+        self.assertEqual(json.loads(build_scenario_json([])), [])
+
+    def test_sno_is_applied(self):
+        parsed = json.loads(build_scenario_json(["forward"], sno=7))
+        self.assertEqual(parsed[0]["SNO"], 7)
+
+    def test_unknown_key_raises_key_error(self):
+        with self.assertRaises(KeyError):
+            build_scenario_json(["forward", "fly"])
+
+    def test_custom_template_is_used(self):
+        motions = load_motions()
+        motions["forward"]["SwitchInfo"]["SCD"] = 250
+        parsed = json.loads(build_scenario_json(["forward"], motions=motions))
+        self.assertEqual(parsed[0]["SwitchInfo"]["SCD"], 250)
+
+
+class TestStandalonePackage(unittest.TestCase):
+    """GUI(tkinter)なしで、パッケージ単体で配布・利用できること。"""
+
+    def test_bundled_motions_json_is_inside_package(self):
+        package_dir = os.path.dirname(os.path.abspath(scenario_builder.__file__))
+        self.assertTrue(DEFAULT_MOTIONS_PATH.startswith(package_dir + os.sep))
+        self.assertTrue(os.path.isfile(DEFAULT_MOTIONS_PATH))
+
+    def test_no_gui_module_is_imported(self):
+        for name in ("tkinter", "tkinter.ttk"):
+            self.assertNotIn(name, sys.modules)
+
+    def test_package_does_not_import_gui_modules(self):
+        package_dir = os.path.dirname(os.path.abspath(scenario_builder.__file__))
+        for entry in sorted(os.listdir(package_dir)):
+            if not entry.endswith(".py"):
+                continue
+            with open(os.path.join(package_dir, entry), encoding="utf-8") as f:
+                tree = ast.parse(f.read())
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [node.module or ""]
+                else:
+                    continue
+                for name in names:
+                    self.assertNotEqual(
+                        name.split(".")[0], "tkinter",
+                        "{} が tkinter に依存しています".format(entry),
+                    )
 
 
 if __name__ == "__main__":

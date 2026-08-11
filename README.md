@@ -12,6 +12,10 @@ ETロボコンの走行経路（**シナリオ**）を、ボタン操作で組�
 シナリオの組み立て処理は `ScenarioBuilder` クラスに閉じているため、
 **他のデバッグプログラムからは GUI を介さずに同じメソッドを呼び出せる。**
 
+GUI (`gui/scenario_gui.py`) はライブラリ本体から切り離してあり、
+`scenario_builder/` ディレクトリ（テンプレート `motions.json` 同梱）をコピーするだけで
+**tkinter の無い環境でもライブラリとして動く。**
+
 ---
 
 ## 必要環境
@@ -39,7 +43,7 @@ brew install python-tk@3.14
 ### GUI
 
 ```sh
-python3 scenario_gui.py
+python3 gui/scenario_gui.py
 ```
 
 | 画面 | 内容 |
@@ -68,6 +72,23 @@ print(builder.to_json())         # JSON 文字列
 builder.save("scenario.json")    # ファイルに書き出し
 ```
 
+動きの並びが決まっているなら、`build_scenario_json()` で一気に JSON 文字列にできる。
+
+```python
+from scenario_builder import build_scenario_json
+
+json_text = build_scenario_json(["forward", "turn_right_90", "forward"])
+```
+
+| 引数 | 既定 | 説明 |
+|---|---|---|
+| `keys` | （必須） | 追加する動きのキーの並び |
+| `sno` | `99` | 生成するコマンドのシナリオ番号 |
+| `motions` / `motions_path` | `None` | テンプレートの差し替え（`ScenarioBuilder` と同じ） |
+| `indent` | `4` | JSON のインデント幅 |
+
+キーが未定義なら `KeyError`、`keys` が空なら `"[]"` を返す。
+
 #### `ScenarioBuilder` の API
 
 | メソッド | 説明 |
@@ -90,7 +111,7 @@ builder.save("scenario.json")    # ファイルに書き出し
 
 - `sno` — 生成するコマンドのシナリオ番号（既定 `99`。実機 `SubScenario/custom.json` の慣例に合わせている）
 - `motions` — テンプレート辞書を直接渡す
-- `motions_path` — テンプレート JSON のパス（既定はリポジトリ直下の `motions.json`）
+- `motions_path` — テンプレート JSON のパス（既定はパッケージ内の `scenario_builder/motions.json`）
 
 補助関数:
 
@@ -201,13 +222,23 @@ npm run dev
 ## ファイル構成
 
 ```
-motions.json                     動きのJSONテンプレート（ここを編集して既定値を調整）
-scenario_gui.py                  Tkinter GUI（エントリポイント）
-scenario_builder/
+scenario_builder/                ライブラリ本体（これだけ配れば動く／標準ライブラリのみ）
     __init__.py                  公開API
-    builder.py                   ScenarioBuilder（中核クラス）
+    builder.py                   ScenarioBuilder・build_scenario_json（中核）
     motions.py                   テンプレートの読み込み・検証、FUNCNO/SCJFN 定数
+    motions.json                 動きのJSONテンプレート（ここを編集して既定値を調整）
     preview.py                   経路の推定（デッドレコニング）
+gui/
+    scenario_gui.py              Tkinter GUI（エントリポイント・配布時は任意）
 tests/
     test_scenario_builder.py     単体テスト
+```
+
+### 他のデバッグプログラムへの組み込み
+
+`scenario_builder/` ディレクトリをコピー（または `sys.path` に置く）するだけでよい。
+`gui/` は不要で、tkinter も要らない。
+
+```python
+from scenario_builder import ScenarioBuilder, build_scenario_json
 ```
