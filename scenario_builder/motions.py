@@ -49,9 +49,11 @@ SCJFN_MASK = (
 #: GUI のボタン並び順もこの順序に従う。
 REQUIRED_MOTIONS = ("forward", "backward", "turn_left_90", "turn_right_90")
 
-#: motions.json の既定パス(リポジトリ直下)。
+#: motions.json の既定パス(パッケージ内に同梱)。
+#: このパッケージのディレクトリだけをコピーしても動くよう、
+#: テンプレートはリポジトリ直下ではなくパッケージ内に置いている。
 DEFAULT_MOTIONS_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "motions.json"
+    os.path.dirname(os.path.abspath(__file__)), "motions.json"
 )
 
 
