@@ -1,0 +1,26 @@
+{
+    "forward": {
+        "label": "直進",
+        "comment": "直進 {SCD}mm",
+        "RunInfo":    {"FUNCNO": 5, "FWD": 70, "TRN": 0, "KP": 0, "KI": 0, "KD": 0, "NOBLNCE": 1, "WPER": 0},
+        "SwitchInfo": {"SCJFN": 128, "SCT": 0, "SCD": 1000, "SCR": 0, "SCC": 0, "SCV": 0, "JMPSNO": 0, "SCX": 0, "SCY": 0}
+    },
+    "backward": {
+        "label": "後退",
+        "comment": "後退 {SCD_ABS}mm",
+        "RunInfo":    {"FUNCNO": 5, "FWD": -70, "TRN": 0, "KP": 0, "KI": 0, "KD": 0, "NOBLNCE": 1, "WPER": 0},
+        "SwitchInfo": {"SCJFN": 128, "SCT": 0, "SCD": -1000, "SCR": 0, "SCC": 0, "SCV": 0, "JMPSNO": 0, "SCX": 0, "SCY": 0}
+    },
+    "turn_left_90": {
+        "label": "左90度回転",
+        "comment": "左90度回転",
+        "RunInfo":    {"FUNCNO": 3, "FWD": 0, "TRN": -70, "KP": 0, "KI": 0, "KD": 0, "NOBLNCE": 1, "WPER": 0},
+        "SwitchInfo": {"SCJFN": 32, "SCT": 0, "SCD": 0, "SCR": -90, "SCC": 0, "SCV": 0, "JMPSNO": 0, "SCX": 0, "SCY": 0}
+    },
+    "turn_right_90": {
+        "label": "右90度回転",
+        "comment": "右90度回転",
+        "RunInfo":    {"FUNCNO": 3, "FWD": 0, "TRN": 70, "KP": 0, "KI": 0, "KD": 0, "NOBLNCE": 1, "WPER": 0},
+        "SwitchInfo": {"SCJFN": 32, "SCT": 0, "SCD": 0, "SCR": 90, "SCC": 0, "SCV": 0, "JMPSNO": 0, "SCX": 0, "SCY": 0}
+    }
+}
