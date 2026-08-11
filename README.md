@@ -26,17 +26,32 @@ ETロボコンの走行経路（**シナリオ**）を組み立てて JSON と�
 ## 組み込み方
 
 他のデバッグプログラムから使う場合、次のいずれでもよい。
+テンプレート `motions.json` はパッケージ内に同梱してあるので、どの方法でも別途配置する必要はない。
+
+**1. git submodule として参照する**（[scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) はこの方式）
 
 ```sh
-# 1. git submodule として参照する（GUI リポジトリはこの方式）
 git submodule add https://github.com/t-fujisaki-scskq/scenario-class.git external/scenario-class
+```
 
-# 2. pip でインストールする
+参照側からは、submodule のパスを `sys.path` に追加して import する。
+
+```python
+import os, sys
+sys.path.append(os.path.join(os.path.dirname(__file__), "external", "scenario-class"))
+
+from scenario_builder import ScenarioBuilder
+```
+
+**2. pip でインストールする**
+
+```sh
 pip install git+https://github.com/t-fujisaki-scskq/scenario-class.git
 ```
 
-3. `scenario_builder/` ディレクトリをコピーする（または `sys.path` に置く）だけでも動く。
-テンプレート `motions.json` はパッケージ内に同梱してある。
+**3. ディレクトリをコピーする**
+
+`scenario_builder/` を丸ごとコピーする（または `sys.path` の通った場所に置く）だけでも動く。
 
 ---
 
@@ -86,6 +101,7 @@ json_text = build_scenario_json(["forward", "turn_right_90", "forward"])
 | `undo()` | 直前の1件を取り消し、取り消したコマンドを返す（無ければ `None`） |
 | `clear()` | 追加済みコマンドをすべて破棄する |
 | `commands` | 終端コマンドを含まない追加済みコマンドの一覧（コピー） |
+| `motions` | 読み込まれているテンプレート定義（コピー） |
 | `descriptions()` | 一覧表示用の文字列。例 `"1. 直進 1000mm"` |
 | `to_list()` | **終端コマンド込み**の完成シナリオ（0件なら空配列） |
 | `to_json(indent=4)` | 完成シナリオの JSON 文字列 |
@@ -101,18 +117,24 @@ json_text = build_scenario_json(["forward", "turn_right_90", "forward"])
 補助関数:
 
 ```python
-from scenario_builder import estimate_path, load_motions
+from scenario_builder import estimate_path, load_motions, path_bounds
 
-estimate_path(builder.commands)   # [(x, y, heading_deg), ...] 経路の推定
-load_motions()                    # motions.json を読み込んで検証
+path = estimate_path(builder.commands)  # [(x, y, heading_deg), ...] 経路の推定
+path_bounds(path)                       # (min_x, min_y, max_x, max_y) 経路を囲む矩形
+load_motions()                          # motions.json を読み込んで検証（不正なら ValueError）
 ```
+
+`estimate_path()` は画面座標系（Y下向き・単位 mm）で、始点 `(0, 0, -90)` から
+コマンド1件につき1要素を返す。**作図確認用の幾何計算**であり、PID や慣性などの
+物理挙動は再現しない。実際の軌跡は sorot_spike_web のシミュレータで確認すること。
 
 ---
 
-## 動きのテンプレート（`motions.json`）
+## 動きのテンプレート（`scenario_builder/motions.json`）
 
-4つの動きが出力する `RunInfo` / `SwitchInfo` は `motions.json` に定義されており、
+4つの動きが出力する `RunInfo` / `SwitchInfo` は `scenario_builder/motions.json` に定義されており、
 **コードを変更せずに速度や距離を調整できる。**
+別ファイルを使う場合は `ScenarioBuilder(motions_path=...)` に渡す。
 
 | 動き | FUNCNO | 走行方法 | FWD | TRN | SCJFN | 切替条件 |
 |---|---|---|---|---|---|---|
@@ -124,7 +146,8 @@ load_motions()                    # motions.json を読み込んで検証
 `comment` フィールドには `{SCD}` `{SCR}` などのプレースホルダが使え、
 `{SCD_ABS}` `{SCR_ABS}` で絶対値を埋め込める。
 
-キーを追加すれば5つ目以降の動き（例: 左45度回転）も定義でき、GUI にもボタンが自動で追加される。
+キーを追加すれば5つ目以降の動き（例: 左45度回転）も定義でき、`add_motion("turn_left_45")` で呼び出せる。
+[scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) 側にも自動でボタンが追加される。
 
 ```json
 "turn_left_45": {
@@ -161,7 +184,7 @@ load_motions()                    # motions.json を読み込んで検証
 ]
 ```
 
-本ツールが自動で面倒を見る部分:
+本ライブラリが自動で面倒を見る部分:
 
 - **`PRVSNO` / `PRVCNO` の鎖** — 直前コマンドの `SNO` / `CNO` を指す。先頭は `PRVCNO: 0`。
   この鎖が切れると `Scenario.insertCommandSet` が意図しない位置に挿入する。
