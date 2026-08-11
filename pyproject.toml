@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scenario-builder"
+version = "0.2.0"
+description = "ETロボコンの走行経路(シナリオ)JSONを組み立てるライブラリ"
+readme = "README.md"
+requires-python = ">=3.9"
+# 標準ライブラリのみで動く(GUIの tkinter も不要)。
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/t-fujisaki-scskq/scenario-class"
+
+[tool.setuptools]
+packages = ["scenario_builder"]
+
+[tool.setuptools.package-data]
+# 動きのテンプレートはパッケージに同梱する。
+scenario_builder = ["motions.json"]

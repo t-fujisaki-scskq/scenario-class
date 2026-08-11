@@ -1,20 +1,18 @@
 # scenario-class
 
-ETロボコンの走行経路（**シナリオ**）を、ボタン操作で組み立てて JSON として出力するデバッグツール。
+ETロボコンの走行経路（**シナリオ**）を組み立てて JSON として出力する **ライブラリ**。
 
-**直進 / 後退 / 左90度回転 / 右90度回転** の4つのボタンを押すたびに、対応するコマンド（CommandSet）が
-シナリオに追加されていき、完了時に JSON ファイルとして書き出せる。
+**直進 / 後退 / 左90度回転 / 右90度回転** のメソッドを呼ぶたびに、対応するコマンド（CommandSet）が
+シナリオに追加されていき、完了時に JSON 文字列／ファイルとして書き出せる。
 出力される JSON は下記リポジトリがそのまま読み込める形式:
 
 - [sorot_spike](https://github.com/sorot-scskq/sorot_spike) — 実機（C++）
 - [sorot_spike_web](https://github.com/sorot-scskq/sorot_spike_web) — ブラウザシミュレータ
 
-シナリオの組み立て処理は `ScenarioBuilder` クラスに閉じているため、
-**他のデバッグプログラムからは GUI を介さずに同じメソッドを呼び出せる。**
+**このリポジトリは標準ライブラリのみで動く（tkinter などの GUI は不要）。**
+ボタン操作で経路を組み立てる Tkinter GUI は別リポジトリに分離してある:
 
-GUI (`gui/scenario_gui.py`) はライブラリ本体から切り離してあり、
-`scenario_builder/` ディレクトリ（テンプレート `motions.json` 同梱）をコピーするだけで
-**tkinter の無い環境でもライブラリとして動く。**
+- [scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) — 走行経路作成デバッグツール（GUI）
 
 ---
 
@@ -22,40 +20,27 @@ GUI (`gui/scenario_gui.py`) はライブラリ本体から切り離してあり�
 
 - Python 3.9 以上
 - 外部ライブラリ不要（標準ライブラリのみ）
-- GUI を使う場合のみ **tkinter** が必要
+
+---
+
+## 組み込み方
+
+他のデバッグプログラムから使う場合、次のいずれでもよい。
 
 ```sh
-# tkinter が入っているか確認
-python3 -c "import tkinter; print(tkinter.TkVersion)"
+# 1. git submodule として参照する（GUI リポジトリはこの方式）
+git submodule add https://github.com/t-fujisaki-scskq/scenario-class.git external/scenario-class
 
-# macOS + Homebrew Python で入っていない場合（バージョンは使用中の Python に合わせる）
-brew install python-tk@3.14
+# 2. pip でインストールする
+pip install git+https://github.com/t-fujisaki-scskq/scenario-class.git
 ```
 
-> macOS のシステム Python (`/usr/bin/python3`) は Tk 8.5 を使っており、
-> 新しい macOS では起動時に `macOS 26 or later required` で異常終了することがある。
-> その場合は Homebrew の Python + `python-tk` を使う。
+3. `scenario_builder/` ディレクトリをコピーする（または `sys.path` に置く）だけでも動く。
+テンプレート `motions.json` はパッケージ内に同梱してある。
 
 ---
 
 ## 使い方
-
-### GUI
-
-```sh
-python3 gui/scenario_gui.py
-```
-
-| 画面 | 内容 |
-|------|------|
-| 左 | 動きを追加するボタン（直進 / 後退 / 左90度回転 / 右90度回転）、元に戻す、全クリア、JSON出力 |
-| 中央 | 追加済みコマンドの一覧と、出力される JSON のプレビュー |
-| 右 | 経路プレビュー（上方向が前方、単位 mm） |
-
-「JSON出力…」で保存ダイアログが開き、`scenario.json` として書き出せる。
-
-経路プレビューは**作図確認用の幾何計算**であり、PID や慣性などの物理挙動は再現しない。
-実際の軌跡は sorot_spike_web のシミュレータで確認すること。
 
 ### ライブラリとして使う
 
@@ -222,23 +207,16 @@ npm run dev
 ## ファイル構成
 
 ```
-scenario_builder/                ライブラリ本体（これだけ配れば動く／標準ライブラリのみ）
+pyproject.toml                   パッケージ定義（pip install 用）
+scenario_builder/                ライブラリ本体（標準ライブラリのみ）
     __init__.py                  公開API
     builder.py                   ScenarioBuilder・build_scenario_json（中核）
     motions.py                   テンプレートの読み込み・検証、FUNCNO/SCJFN 定数
     motions.json                 動きのJSONテンプレート（ここを編集して既定値を調整）
     preview.py                   経路の推定（デッドレコニング）
-gui/
-    scenario_gui.py              Tkinter GUI（エントリポイント・配布時は任意）
 tests/
     test_scenario_builder.py     単体テスト
 ```
 
-### 他のデバッグプログラムへの組み込み
-
-`scenario_builder/` ディレクトリをコピー（または `sys.path` に置く）するだけでよい。
-`gui/` は不要で、tkinter も要らない。
-
-```python
-from scenario_builder import ScenarioBuilder, build_scenario_json
-```
+GUI は [scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) リポジトリ側にあり、
+このリポジトリを **git submodule** として参照している。
