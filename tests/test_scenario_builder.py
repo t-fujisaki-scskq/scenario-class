@@ -1,4 +1,4 @@
-"""ScenarioBuilder / motions / preview の単体テスト。"""
+"""ScenarioBuilder / motions の単体テスト。"""
 
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ import scenario_builder  # noqa: E402
 from scenario_builder import (  # noqa: E402
     ScenarioBuilder,
     build_scenario_json,
-    estimate_path,
     load_motions,
 )
 from scenario_builder.motions import (  # noqa: E402
@@ -250,68 +249,6 @@ class TestTemplateIsolation(unittest.TestCase):
         snapshot = builder.commands
         snapshot[0]["RunInfo"]["FWD"] = 1
         self.assertNotEqual(builder.commands[0]["RunInfo"]["FWD"], 1)
-
-
-class TestEstimatePath(unittest.TestCase):
-    def test_empty_path_has_only_start(self):
-        path = estimate_path([])
-        self.assertEqual(len(path), 1)
-        self.assertEqual(path[0], (0.0, 0.0, -90.0))
-
-    def test_square_returns_to_start(self):
-        builder = ScenarioBuilder()
-        for _ in range(4):
-            builder.forward()
-            builder.turn_right_90()
-        path = estimate_path(builder.to_list())
-        x, y, heading = path[-1]
-        self.assertAlmostEqual(x, 0.0, places=6)
-        self.assertAlmostEqual(y, 0.0, places=6)
-        self.assertAlmostEqual(heading % 360, -90.0 % 360, places=6)
-
-    def test_forward_moves_up_on_screen(self):
-        builder = ScenarioBuilder()
-        builder.forward()
-        _, (x, y, _) = estimate_path(builder.commands)
-        self.assertAlmostEqual(x, 0.0, places=6)
-        # 画面座標系はY下向きなので、前進すると y は減る(上に進む)
-        self.assertLess(y, 0)
-
-    def test_backward_moves_down_on_screen(self):
-        builder = ScenarioBuilder()
-        builder.backward()
-        _, (_, y, _) = estimate_path(builder.commands)
-        self.assertGreater(y, 0)
-
-    def test_turn_right_then_forward_moves_right(self):
-        builder = ScenarioBuilder()
-        builder.turn_right_90()
-        builder.forward()
-        x, y, heading = estimate_path(builder.commands)[-1]
-        self.assertGreater(x, 0)
-        self.assertAlmostEqual(y, 0.0, places=6)
-        self.assertAlmostEqual(heading, 0.0, places=6)
-
-    def test_turn_left_then_forward_moves_left(self):
-        builder = ScenarioBuilder()
-        builder.turn_left_90()
-        builder.forward()
-        x, _, _ = estimate_path(builder.commands)[-1]
-        self.assertLess(x, 0)
-
-    def test_terminator_is_ignored(self):
-        builder = ScenarioBuilder()
-        builder.forward()
-        self.assertEqual(
-            estimate_path(builder.to_list()), estimate_path(builder.commands)
-        )
-
-    def test_path_length_matches_command_count(self):
-        builder = ScenarioBuilder()
-        builder.forward()
-        builder.turn_left_90()
-        builder.forward()
-        self.assertEqual(len(estimate_path(builder.commands)), 4)
 
 
 class TestCustomTemplateFile(unittest.TestCase):
