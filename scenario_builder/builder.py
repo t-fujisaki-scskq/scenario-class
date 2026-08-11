@@ -32,7 +32,7 @@ class ScenarioBuilder:
 
     :param sno: 生成するコマンドのシナリオ番号(SNO)。
     :param motions: テンプレート辞書。省略時は ``motions_path`` から読み込む。
-    :param motions_path: テンプレートJSONのパス。省略時はリポジトリ直下の motions.json。
+    :param motions_path: テンプレートJSONのパス。省略時はパッケージ内の motions.json。
     """
 
     def __init__(self, sno: int = DEFAULT_SNO, motions: dict = None,

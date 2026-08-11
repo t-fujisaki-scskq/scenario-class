@@ -16,7 +16,8 @@
 このパッケージは標準ライブラリだけで動く(tkinter などのGUIは不要)。
 テンプレート motions.json もパッケージ内に同梱しているので、
 scenario_builder ディレクトリをコピーするだけで他のデバッグプログラムに
-組み込める。GUI は同梱の gui/scenario_gui.py に分離してある。
+組み込める。GUI と、その経路プレビュー(描画用の座標計算)は別リポジトリ
+scenario-gui に分離してある。
 """
 
 from __future__ import annotations
@@ -29,7 +30,6 @@ from .motions import (
     load_motions,
     validate_motions,
 )
-from .preview import estimate_path, path_bounds
 
 __all__ = [
     "ScenarioBuilder",
@@ -40,6 +40,4 @@ __all__ = [
     "DEFAULT_MOTIONS_PATH",
     "REQUIRED_MOTIONS",
     "SUPPORTED_FUNCNO",
-    "estimate_path",
-    "path_bounds",
 ]

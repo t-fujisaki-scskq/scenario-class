@@ -117,16 +117,14 @@ json_text = build_scenario_json(["forward", "turn_right_90", "forward"])
 補助関数:
 
 ```python
-from scenario_builder import estimate_path, load_motions, path_bounds
+from scenario_builder import load_motions, validate_motions
 
-path = estimate_path(builder.commands)  # [(x, y, heading_deg), ...] 経路の推定
-path_bounds(path)                       # (min_x, min_y, max_x, max_y) 経路を囲む矩形
-load_motions()                          # motions.json を読み込んで検証（不正なら ValueError）
+load_motions()            # motions.json を読み込んで検証（不正なら ValueError）
+validate_motions(motions) # テンプレート辞書だけを検証する
 ```
 
-`estimate_path()` は画面座標系（Y下向き・単位 mm）で、始点 `(0, 0, -90)` から
-コマンド1件につき1要素を返す。**作図確認用の幾何計算**であり、PID や慣性などの
-物理挙動は再現しない。実際の軌跡は sorot_spike_web のシミュレータで確認すること。
+組み立てた経路の座標推定（作図確認用のデッドレコニング）は、描画のための計算なので
+[scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) 側の `preview.py` にある。
 
 ---
 
@@ -236,10 +234,10 @@ scenario_builder/                ライブラリ本体（標準ライブラリ�
     builder.py                   ScenarioBuilder・build_scenario_json（中核）
     motions.py                   テンプレートの読み込み・検証、FUNCNO/SCJFN 定数
     motions.json                 動きのJSONテンプレート（ここを編集して既定値を調整）
-    preview.py                   経路の推定（デッドレコニング）
 tests/
     test_scenario_builder.py     単体テスト
 ```
 
-GUI は [scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) リポジトリ側にあり、
+GUI と、その経路プレビュー（`preview.py`）は
+[scenario-gui](https://github.com/t-fujisaki-scskq/scenario-gui) リポジトリ側にあり、
 このリポジトリを **git submodule** として参照している。

@@ -60,7 +60,7 @@ DEFAULT_MOTIONS_PATH = os.path.join(
 def load_motions(path: str = None) -> dict:
     """motions.json を読み込み、検証したうえで返す。
 
-    :param path: 読み込むファイル。省略時はリポジトリ直下の motions.json。
+    :param path: 読み込むファイル。省略時はパッケージ内の motions.json。
     :raises FileNotFoundError: ファイルが存在しない場合。
     :raises ValueError: JSONとして壊れている、または内容が仕様を満たさない場合。
     """
